@@ -1,0 +1,119 @@
+# 🦉 Spørg Uglen — a Danish-first AI learning owl
+
+> *"Ask the Owl."* A Raspberry Pi–powered voice companion that teaches my 6-year-old the Danish alphabet — with glowing eyes, a warm personality, and a brain that actually listens.
+
+<!-- TODO: drop a GIF here first. A 5-second clip of the eyes lighting up and the owl answering does more than any paragraph. -->
+<!-- ![Spørg Uglen in action](docs/images/demo.gif) -->
+
+Most AI tutors for kids speak English. Spørg Uglen is **Danish-first** by design — the voice, the letter sounds, the phonics, and the personality are all built for a Danish child. It's a build-in-public project: I'm learning hardware, audio, and on-device AI as I go, and documenting the whole thing.
+
+---
+
+## What it is
+
+A clear acrylic dome on a laser-cut base. Inside: a Raspberry Pi 5, a far-field microphone array, a speaker, and two glowing NeoPixel rings for eyes. A child says *"Hej Ugle"*, asks a question, and the owl answers in a friendly Danish voice.
+
+- 🗣️ **Voice-first** — far-field mic array, wake word, natural conversation
+- 🇩🇰 **Danish-first** — localized voice, letter sounds, and teaching style
+- 👀 **Expressive eyes** — the rings show listening / thinking / celebrating, and (hardware permitting) turn toward whoever's speaking
+- 🧠 **Remembers** — tracks which letters are mastered, interests, and progress over time, stored **locally**
+- 🔄 **Swappable personas** — config files switch the owl between tutor, storyteller, and more
+- 📱 **Phone control** — a local web app to switch personas, track API cost, and manage WiFi
+
+---
+
+## How it works
+
+```
+"Hej Ugle"  →  wake word (local)
+                    ↓
+              speech-to-text  ──────────────┐
+                    ↓                        │  (cloud, or local Whisper)
+              Claude Haiku  (the brain)      │
+                    ↓                        │
+              ElevenLabs v4 Turbo  (TTS) ────┘
+                    ↓
+              speaker  +  eye animation
+```
+
+- **Brain:** Claude Haiku — fast, cheap, good at staying in character.
+- **Voice:** ElevenLabs **v4 Turbo** (~100 ms, 90+ languages incl. Danish), pay-as-you-go (~$3/mo at this usage).
+- **Phrase cache:** fixed lines (greetings, the ~29 Danish letter sounds, standard praise) are synthesized once and replayed from the SD card — instant and free.
+- **Memory:** a local SQLite store, never leaves the device.
+
+See [`docs/architecture.md`](docs/architecture.md) for the full picture.
+
+---
+
+## Bill of materials
+
+| Part | What it's for | Notes |
+|------|---------------|-------|
+| Raspberry Pi 5 (4 GB) | The brain host | |
+| Geekworm X1200 UPS HAT | Power + battery backup | Mounts under the Pi; onboard power button + safe shutdown |
+| 2× Samsung INR18650-35E (3450 mAh) | Battery cells | Flat-top, unprotected, **new** (no reclaimed cells) |
+| Official Raspberry Pi 27W USB-C PSU | Mains power | 5.1 V / 5 A, EU plug |
+| The Pi Hut low-profile passive heatsink | Silent cooling | Fanless — STT runs in the cloud |
+| ReSpeaker XVF3800 USB 4-Mic Array | Far-field listening + audio out | **No-XIAO** variant (factory USB firmware, plug-and-play) |
+| Seeed Mono Enclosed Speaker, 4 Ω 5 W | The voice | 50 × 45 × 22 mm |
+| 2× Adafruit NeoPixel Ring 16 (ADA-1463) | Glowing eyes | 44.5 mm OD each |
+| SanDisk Extreme 64 GB microSD | OS + cache + memory | |
+| USB microSD card reader | Flashing the card | |
+| Dupont M/F jumper wires | Wiring | |
+| Clear 130 mm acrylic dome, flanged, 4 holes | The "face" | Eyes glow through it |
+| Laser-cut 3 mm acrylic base (octagon) | Enclosure | Cut from `hardware/enclosure/` DXF |
+
+Full detail and sources in [`hardware/bom.md`](hardware/bom.md).
+
+---
+
+## Wiring
+
+> Pin assignments are confirmed at assembly — this is the working plan.
+
+| From | To | Notes |
+|------|----|-------|
+| 27 W USB-C PSU | X1200 UPS HAT (USB-C in) | Powers the stack; UPS charges the cells |
+| X1200 UPS HAT | Pi 5 GPIO (5 V / GND) | HAT feeds the Pi; power button + auto power-cut on shutdown |
+| 2× 18650 cells | X1200 battery holder | Flat-top, unprotected |
+| ReSpeaker XVF3800 | Pi USB-A | Plug-and-play |
+| Mono speaker (4 Ω 5 W) | XVF3800 speaker output | Behind the front speaker grille |
+| 2× NeoPixel Ring 16 | Pi GPIO18 (data), 5 V, GND | Chain DOUT→DIN; a 3.3→5 V level shifter (74AHCT125) is recommended |
+| microSD | Pi microSD slot | |
+
+Diagram: [`hardware/wiring/`](hardware/wiring/).
+
+---
+
+## Build log
+
+I'm building this in public. Milestones live in [`docs/build-log/`](docs/build-log/), newest first, and each one gets a GitHub **Release**:
+
+- `2026-12-31` — First light: the plan, the parts, the enclosure design
+- *(next)* — Assembly + first measurements
+- *(next)* — Eyes light up
+- *(next)* — First Danish word recognised
+
+Follow along via Releases, or ⭐ the repo to keep it on your radar.
+
+---
+
+## A note on privacy
+
+This is built for a real child, who is kept **pseudonymous** here. No face photos, no voice recordings, and none of the kid's saved data are published — only the owl, the tech, and the journey. If you build your own, please do the same for yours.
+
+---
+
+## License
+
+- **Code** — [MIT](LICENSE)
+- **Hardware & documentation** — [CC BY-SA 4.0](LICENSE-hardware) (attribution, share-alike)
+
+Build one, remix it, teach your own kid their letters. If you do, I'd love to see it.
+
+---
+
+## Credits
+
+Built by [@rhansen78](https://github.com/rhansen78) in Copenhagen 🇩🇰, learning in public.
+Powered by [Claude](https://claude.ai), [ElevenLabs](https://elevenlabs.io), and the Raspberry Pi + Adafruit + Seeed ecosystems.

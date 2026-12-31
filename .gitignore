@@ -1,0 +1,19 @@
+# Secrets (Anthropic / ElevenLabs keys)
+.env
+.env.*
+!.env.example
+
+# The child's data never leaves the device
+*.db
+*.sqlite
+*.sqlite3
+recordings/
+*.wav
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# macOS
+.DS_Store
