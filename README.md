@@ -1,6 +1,6 @@
 # 🦉 Spørg Uglen — a Danish-first AI learning owl
 
-> *"Ask the Owl."* A Raspberry Pi–powered voice companion that teaches my 6-year-old the Danish alphabet — with glowing eyes, a warm personality, and a brain that actually listens.
+> *"Ask the Owl."* A Raspberry Pi–powered voice companion that teaches my 5-year-old the Danish alphabet — with glowing eyes, a warm personality, and a brain that actually listens.
 
 ![Spørg Uglen enclosure concept: an octagonal base with a clear dome and two glowing eye rings](docs/images/enclosure-concept.svg)
 
