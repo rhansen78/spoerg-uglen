@@ -1,6 +1,6 @@
 # 🦉 Spørg Uglen — a Danish-first AI learning owl
 
-> *"Ask the Owl."* A Raspberry Pi–powered voice companion that teaches my 5-year-old the Danish alphabet — with glowing eyes, a warm personality, and a brain that actually listens.
+> *"Ask the Owl."* A Raspberry Pi–powered voice companion that helps me teach my 5-year-old the Danish alphabet — with glowing eyes, a warm personality, and a brain that actually listens.
 
 ![Spørg Uglen enclosure concept: an octagonal base with a clear dome and two glowing eye rings](docs/images/enclosure-concept.svg)
 
@@ -31,14 +31,16 @@ A clear acrylic dome on a laser-cut base. Inside: a Raspberry Pi 5, a far-field 
                     ↓
               speech-to-text  ──────────────┐
                     ↓                        │  (cloud, or local Whisper)
-              Claude Haiku  (the brain)      │
+              Claude Haiku  (the brain) *    │
                     ↓                        │
               ElevenLabs v4 Turbo  (TTS) ────┘
                     ↓
               speaker  +  eye animation
+
+* harder questions are handed to a larger Claude model
 ```
 
-- **Brain:** Claude Haiku — fast, cheap, good at staying in character.
+- **Brain:** Claude Haiku for the scripted lessons — fast, cheap, good at staying in character. When a question is harder than the script, the owl switches to a larger Claude model.
 - **Voice:** ElevenLabs **v4 Turbo** (~100 ms, 90+ languages incl. Danish), pay-as-you-go (~$3/mo at this usage).
 - **Phrase cache:** fixed lines (greetings, the ~29 Danish letter sounds, standard praise) are synthesized once and replayed from the SD card — instant and free.
 - **Memory:** a local SQLite store, never leaves the device.

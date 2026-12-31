@@ -6,9 +6,9 @@ This is the starting point. Nothing is assembled yet. What exists today is a pla
 
 ## The plan
 
-Spørg Uglen ("Ask the Owl") is a voice companion that teaches my 5-year-old the Danish alphabet. A child says *"Hej Ugle"*, asks a question, and the owl answers in Danish while its eyes show what it is doing.
+Spørg Uglen ("Ask the Owl") is a voice companion that helps me teach my 5-year-old the Danish alphabet. A child says *"Hej Ugle"*, asks a question, and the owl answers in Danish while its eyes show what it is doing.
 
-The pipeline is: a local wake word, speech-to-text, Claude Haiku as the brain, ElevenLabs for the Danish voice, then the speaker and the eye animation. Fixed lines such as greetings and the letter sounds are synthesized once and replayed from the SD card. What the owl remembers about progress is stored locally on the device.
+The pipeline is: a local wake word, speech-to-text, Claude as the brain, ElevenLabs for the Danish voice, then the speaker and the eye animation. Claude Haiku handles the scripted lessons, and the owl switches to a larger Claude model when a question is harder than the script. Fixed lines such as greetings and the letter sounds are synthesized once and replayed from the SD card. What the owl remembers about progress is stored locally on the device.
 
 ## The parts
 
