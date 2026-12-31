@@ -2,7 +2,9 @@
 
 > *"Ask the Owl."* A Raspberry Pi–powered voice companion that teaches my 6-year-old the Danish alphabet — with glowing eyes, a warm personality, and a brain that actually listens.
 
-<!-- TODO: drop a GIF here first. A 5-second clip of the eyes lighting up and the owl answering does more than any paragraph. -->
+![Spørg Uglen enclosure concept: an octagonal base with a clear dome and two glowing eye rings](docs/images/enclosure-concept.svg)
+
+<!-- TODO: replace the concept drawing with a GIF once the owl works. A 5-second clip of the eyes lighting up and the owl answering does more than any paragraph. -->
 <!-- ![Spørg Uglen in action](docs/images/demo.gif) -->
 
 Most AI tutors for kids speak English. Spørg Uglen is **Danish-first** by design — the voice, the letter sounds, the phonics, and the personality are all built for a Danish child. It's a build-in-public project: I'm learning hardware, audio, and on-device AI as I go, and documenting the whole thing.
@@ -41,8 +43,6 @@ A clear acrylic dome on a laser-cut base. Inside: a Raspberry Pi 5, a far-field 
 - **Phrase cache:** fixed lines (greetings, the ~29 Danish letter sounds, standard praise) are synthesized once and replayed from the SD card — instant and free.
 - **Memory:** a local SQLite store, never leaves the device.
 
-See [`docs/architecture.md`](docs/architecture.md) for the full picture.
-
 ---
 
 ## Bill of materials
@@ -61,9 +61,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the full picture.
 | USB microSD card reader | Flashing the card | |
 | Dupont M/F jumper wires | Wiring | |
 | Clear 130 mm acrylic dome, flanged, 4 holes | The "face" | Eyes glow through it |
-| Laser-cut 3 mm acrylic base (octagon) | Enclosure | Cut from `hardware/enclosure/` DXF |
-
-Full detail and sources in [`hardware/bom.md`](hardware/bom.md).
+| Laser-cut 3 mm acrylic base (octagon) | Enclosure | DXF follows once the sizes are final |
 
 ---
 
@@ -81,7 +79,7 @@ Full detail and sources in [`hardware/bom.md`](hardware/bom.md).
 | 2× NeoPixel Ring 16 | Pi GPIO18 (data), 5 V, GND | Chain DOUT→DIN; a 3.3→5 V level shifter (74AHCT125) is recommended |
 | microSD | Pi microSD slot | |
 
-Diagram: [`hardware/wiring/`](hardware/wiring/).
+A wiring diagram follows at assembly.
 
 ---
 
@@ -89,12 +87,12 @@ Diagram: [`hardware/wiring/`](hardware/wiring/).
 
 I'm building this in public. Milestones live in [`docs/build-log/`](docs/build-log/), newest first, and each one gets a GitHub **Release**:
 
-- `2026-12-31` — First light: the plan, the parts, the enclosure design
+- `2026-12-31` — [First light: the plan, the parts, the enclosure design](docs/build-log/2026-12-31-first-light.md)
 - *(next)* — Assembly + first measurements
 - *(next)* — Eyes light up
 - *(next)* — First Danish word recognised
 
-Follow along via Releases, or ⭐ the repo to keep it on your radar.
+Follow along via [Releases](https://github.com/rhansen78/spoerg-uglen/releases) (**Watch → Custom → Releases** gets you an email for each one), or ⭐ the repo to keep it on your radar.
 
 ---
 
