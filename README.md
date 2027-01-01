@@ -47,6 +47,20 @@ A clear acrylic dome on a laser-cut base. Inside: a Raspberry Pi 5, a far-field 
 
 ---
 
+## Why these choices
+
+The obvious alternative is a fully local, open-source stack such as Hugging Face's [speech-to-speech](https://github.com/huggingface/speech-to-speech), which runs speech recognition, the language model and the voice on your own machine. I read through it before settling the design, and went another way for three reasons:
+
+- **The hardware is small.** Their default pipeline plans for 16 GB of unified memory or 24 GB of VRAM. The owl is a fanless Raspberry Pi 5 with 4 GB, running on battery.
+- **The voice has to be Danish.** Their default voice model lists ten languages, and Danish is not one of them. The owl teaches letter sounds, so the voice matters most. ElevenLabs lists Danish; how well it says "æ", "ø" and "å" to a child gets checked by ear once the owl can speak.
+- **It should stay quiet until asked.** Their pipeline listens continuously and I found no wake word in it. In a home with a 5-year-old, the owl waits for *"Hej Ugle"*.
+
+**The trade-off:** with a local stack, audio never leaves the machine. Here, what is said after the wake word goes to cloud services for transcription, the answer and the voice. The wake word, the cached phrases and the owl's memory stay on the device. If an open model with good Danish speech that fits on a Pi appears, this is the first choice to revisit.
+
+**Borrowed from it:** wait out a child's mid-sentence pauses before answering, don't treat a cough as an interruption, test echo cancellation early, keep transcripts out of the logs, time each stage separately, and keep the stages swappable.
+
+---
+
 ## Bill of materials
 
 | Part | What it's for | Notes |
