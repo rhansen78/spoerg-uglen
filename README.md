@@ -76,6 +76,11 @@ The obvious alternative is a fully local, open-source stack such as Hugging Face
 | SanDisk Extreme 64 GB microSD | OS + cache + memory | |
 | USB microSD card reader | Flashing the card | |
 | Dupont M/F jumper wires | Wiring | |
+| 74AHCT125 level shifter | Eye data signal, 3.3 V to 5 V | With a small breadboard or perfboard to hold it |
+| Resistor, 300–500 Ω | Eye data line | At the ring end of the wire |
+| Capacitor, 500–1000 µF, 6.3 V or higher | Across the eyes' power | |
+| Soldering iron, solder, thin wire | The eye rings have solder pads | |
+| M2.5 standoffs and screws | Hold the X1200 under the Pi | Check the X1200's bag first; it lists only four screws |
 | Clear 130 mm acrylic dome, flanged, 4 holes | The "face" | Eyes glow through it |
 | Laser-cut 3 mm acrylic base (octagon) | Enclosure | DXF follows once the sizes are final |
 
@@ -87,15 +92,15 @@ The obvious alternative is a fully local, open-source stack such as Hugging Face
 
 | From | To | Notes |
 |------|----|-------|
-| 27 W USB-C PSU | X1200 UPS HAT (USB-C in) | Powers the stack; UPS charges the cells |
-| X1200 UPS HAT | Pi 5 GPIO (5 V / GND) | HAT feeds the Pi; power button + auto power-cut on shutdown |
+| 27 W USB-C PSU | X1200 UPS HAT (USB-C in) | Powers the stack; UPS charges the cells. Never into the Pi's own USB-C |
+| X1200 UPS HAT | Pi 5 underside (spring pins) | HAT feeds the Pi, no cable; power button + auto power-cut on shutdown. Uses GPIO2, 3, 6 and 16 |
 | 2× 18650 cells | X1200 battery holder | Flat-top, unprotected |
 | ReSpeaker XVF3800 | Pi USB-A | Plug-and-play |
 | Mono speaker (4 Ω 5 W) | XVF3800 speaker output | Behind the front speaker grille |
-| 2× NeoPixel Ring 16 | Pi GPIO18 (data), 5 V, GND | Chain DOUT→DIN; a 3.3→5 V level shifter (74AHCT125) is recommended |
+| 2× NeoPixel Ring 16 | Pi GPIO18 (data) through a 74AHCT125, 5 V, GND | Chain DOUT→DIN. Not yet confirmed on a Pi 5; see the checklist |
 | microSD | Pi microSD slot | |
 
-A wiring diagram follows at assembly.
+A wiring diagram follows at assembly. The step-by-step order, with a test after each part, is in the [assembly checklist](docs/assembly-checklist.md).
 
 ---
 
