@@ -55,7 +55,7 @@ The obvious alternative is a fully local, open-source stack such as Hugging Face
 - **The voice has to be Danish.** Their default voice model lists ten languages, and Danish is not one of them. The owl teaches letter sounds, so the voice matters most. ElevenLabs lists Danish, and a first test by ear (see [`tools/voice_test.py`](tools/voice_test.py)) went well for sentences and for lines like "A som i abe". A letter spoken on its own came out badly, so the owl's letter names are cut from the end of a full sentence.
 - **It should stay quiet until asked.** Their pipeline listens continuously and I found no wake word in it. In a home with a 5-year-old, the owl waits for *"Hej Ugle"*.
 
-**The trade-off:** with a local stack, audio never leaves the machine. Here, what is said after the wake word goes to cloud services for transcription, the answer and the voice. The wake word, the cached phrases and the owl's memory stay on the device. If an open model with good Danish speech that fits on a Pi appears, this is the first choice to revisit.
+**The trade-off:** with a local stack, audio never leaves the machine. Here, what is said after the wake word goes to cloud services for transcription, the answer and the voice. The wake word, the cached phrases and the owl's memory stay on the device. ElevenLabs keeps a log of requests by default, and turning that off is an enterprise feature. If an open model with good Danish speech that fits on a Pi appears, this is the first choice to revisit.
 
 **Borrowed from it:** wait out a child's mid-sentence pauses before answering, don't treat a cough as an interruption, test echo cancellation early, keep transcripts out of the logs, time each stage separately, and keep the stages swappable.
 
