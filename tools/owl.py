@@ -2,7 +2,7 @@
 """The owl on a Mac: one turn at a time, push-to-talk.
 
     record (ffmpeg)  ->  transcribe (ElevenLabs Scribe)  ->  think (Claude Haiku)
-                     ->  speak (ElevenLabs)  ->  play (afplay)
+                     ->  speak (ElevenLabs, streamed)  ->  play (ffplay)
 
 Each stage can be run on its own, so it can be tested without the others:
 
@@ -20,11 +20,15 @@ files that are deleted after the turn. Transcripts are printed, never saved.
 """
 
 import argparse
+import http.client
 import json
 import os
+import queue
+import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -41,6 +45,10 @@ TTS_MODEL = eleven.DEFAULT_MODELS[0]
 BRAIN_MODEL = "claude-haiku-5-5"
 LANGUAGE = "da"
 MIC = ":0"  # ffmpeg avfoundation audio device; list them with: ffmpeg -f avfoundation -list_devices true -i ""
+SENTENCE_END = re.compile(r"[.!?]+[\"')”]*(?=\s)")  # a sentence ends at . ! or ? followed by a space
+SPEECH_RATE = 24000  # the voice is fetched as raw 16-bit mono sound at this rate, which plays without delay
+VOLUME = 100
+_claude = None
 SORRY = "Det kan jeg ikke svare på lige nu. Prøv at spørge om noget andet."
 
 
@@ -99,18 +107,35 @@ def transcribe(path):
 
 # --- think ------------------------------------------------------------------
 
-def think(history):
-    """The conversation so far -> the owl's next line. `history` is not changed."""
+def think(history, on_sentence=None):
+    """The conversation so far -> the owl's next line. `history` is not changed.
+
+    The answer is streamed, and `on_sentence` is called with each sentence as
+    soon as it is complete, so speaking can start before the answer is finished.
+    Claude's thinking step stays on, at low effort: without it the first words
+    came about a second sooner, but the Danish got sloppier (tried 2027-01-02).
+    """
     import anthropic  # imported here so the other stages work without the SDK
 
+    global _claude
+    said, pending = "", ""
     try:
-        response = anthropic.Anthropic().messages.create(
+        _claude = _claude or anthropic.Anthropic()  # one client, so the connection is reused between turns
+        with _claude.messages.stream(
             model=BRAIN_MODEL,
             max_tokens=2000,  # thinking counts towards this; the spoken answer is short
             output_config={"effort": "low"},
             system=PROMPT.read_text(encoding="utf-8"),
             messages=history,
-        )
+        ) as stream:
+            for text in stream.text_stream:
+                pending += text
+                while match := SENTENCE_END.search(pending):
+                    sentence, pending = pending[:match.end()].strip(), pending[match.end():]
+                    said += sentence + " "
+                    if on_sentence and sentence:
+                        on_sentence(sentence)
+            stop_reason = stream.get_final_message().stop_reason
     except anthropic.AuthenticationError:
         sys.exit("Claude refused the credentials. Sign in with `ant auth login`, or set ANTHROPIC_API_KEY in .env.")
     except anthropic.RateLimitError:
@@ -121,37 +146,94 @@ def think(history):
         sys.exit("Could not reach Claude. Check the internet connection.")
     except TypeError as error:  # the SDK raises this when it finds no credentials at all
         sys.exit(f"No credentials for Claude ({error}). Sign in with `ant auth login`, or set ANTHROPIC_API_KEY in .env.")
-    text = " ".join(block.text for block in response.content if block.type == "text").strip()
-    if response.stop_reason in ("refusal", "max_tokens") or not text:
-        return SORRY  # never silence: a child should always get an answer
-    return text
+    rest = pending.strip()
+    if stop_reason in ("refusal", "max_tokens"):
+        rest = "" if said else SORRY  # never silence: a child should always get an answer
+    elif not said and not rest:
+        rest = SORRY
+    if rest:
+        said += rest
+        if on_sentence:
+            on_sentence(rest)
+    return said.strip()
 
 
 # --- speak ------------------------------------------------------------------
 
-def speak(text):
-    """Text -> speech through the speakers."""
-    body = {"text": text, "model_id": TTS_MODEL, "language_code": LANGUAGE}
-    audio = timed("speak", eleven.call, "POST", f"/v1/text-to-speech/{eleven.DEFAULT_VOICE}", body)
-    with tempfile.TemporaryDirectory() as folder:
-        clip = Path(folder) / "owl.mp3"
-        clip.write_bytes(audio)
-        subprocess.run(["afplay", str(clip)], check=False)
+class Speaker:
+    """Speaks sentences in the order they arrive, starting as early as possible.
+
+    The voice is streamed: sound starts playing when its first bytes arrive
+    (about 0.2 s) instead of when the whole sentence is made (0.5 to 1.2 s,
+    measured 2027-01-02). One player runs for the whole answer, and the next
+    sentence is fetched while the current one is still playing.
+    """
+
+    def __init__(self, started=None):
+        self.started = started  # when the child stopped talking, for the timing
+        self.texts = queue.Queue()
+        self.player = subprocess.Popen(
+            ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "-volume", str(VOLUME),
+             "-f", "s16le", "-ar", str(SPEECH_RATE), "-ch_layout", "mono", "-i", "-"],
+            stdin=subprocess.PIPE)
+        self.thread = threading.Thread(target=self.run, daemon=True)
+        self.thread.start()
+
+    def say(self, text):
+        self.texts.put(text)
+
+    def run(self):
+        connection = http.client.HTTPSConnection(eleven.API.removeprefix("https://"), timeout=60)
+        headers = {"xi-api-key": eleven.api_key(), "Content-Type": "application/json"}
+        path = f"/v1/text-to-speech/{eleven.DEFAULT_VOICE}/stream?output_format=pcm_{SPEECH_RATE}"
+        before = ""
+        while (text := self.texts.get()) is not None:
+            body = {"text": text, "model_id": TTS_MODEL, "language_code": LANGUAGE}
+            if before:
+                body["previous_text"] = before  # keeps the tone of voice from one sentence to the next
+            try:
+                connection.request("POST", path, body=json.dumps(body), headers=headers)
+                response = connection.getresponse()
+                if response.status != 200:
+                    print(f"The voice failed with HTTP {response.status}: {response.read()[:500]!r}", file=sys.stderr)
+                    continue
+                while chunk := response.read(4096):
+                    if self.started is not None:
+                        print(f"  [first sound: {time.monotonic() - self.started:.2f} s after the recording ended]", file=sys.stderr)
+                        self.started = None
+                    self.player.stdin.write(chunk)
+                    self.player.stdin.flush()
+            except (OSError, http.client.HTTPException) as error:
+                print(f"The voice failed: {error}", file=sys.stderr)
+                return
+            before = (before + " " + text).strip()
+
+    def finish(self):
+        """Wait until everything said so far has been played."""
+        self.texts.put(None)
+        self.thread.join()
+        try:
+            self.player.stdin.close()
+        except OSError:
+            pass
+        self.player.wait()
 
 
 # --- the turn ---------------------------------------------------------------
 
 def turn(audio, history, quiet=False):
+    started = time.monotonic()
     heard = timed("hear", transcribe, audio)
     print(f"Child: {heard}")
     if not heard:
         return
     history.append({"role": "user", "content": heard})
-    answer = timed("think", think, history)
+    speaker = None if quiet else Speaker(started)
+    answer = timed("think", think, history, speaker.say if speaker else None)
     history.append({"role": "assistant", "content": answer})
     print(f"Owl:   {answer}")
-    if not quiet:
-        speak(answer)
+    if speaker:
+        speaker.finish()
 
 
 def main():
@@ -172,7 +254,9 @@ def main():
     elif args.command == "ask":
         print(timed("think", think, [{"role": "user", "content": args.text}]))
     elif args.command == "say":
-        speak(args.text)
+        speaker = Speaker(time.monotonic())
+        speaker.say(args.text)
+        speaker.finish()
     elif args.command == "turn":
         turn(args.file, [], args.quiet)
     elif args.command == "talk":
