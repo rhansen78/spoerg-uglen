@@ -44,6 +44,8 @@ LESSON = None                     # a file from lessons/ with what to practise t
 STT_MODEL = "scribe_v2"
 TTS_MODEL = eleven.DEFAULT_MODELS[0]
 BRAIN_MODEL = "claude-haiku-5-5"
+EFFORT = "low"  # how hard Claude thinks before answering; "medium" follows the lesson better and takes about twice as long
+MOST_SENTENCES = 5  # the owl never says more than this in one go
 LANGUAGE = "da"
 MIC = ":0"  # ffmpeg avfoundation audio device; list them with: ffmpeg -f avfoundation -list_devices true -i ""
 SENTENCE_END = re.compile(r"[.!?]+[\"')”]*(?=\s)")  # a sentence ends at . ! or ? followed by a space
@@ -129,23 +131,32 @@ def think(history, on_sentence=None):
     import anthropic  # imported here so the other stages work without the SDK
 
     global _claude
-    said, pending = "", ""
+    said, pending, spoken, finished = "", "", 0, False
     try:
         _claude = _claude or anthropic.Anthropic()  # one client, so the connection is reused between turns
         with _claude.messages.stream(
             model=BRAIN_MODEL,
             max_tokens=2000,  # thinking counts towards this; the spoken answer is short
-            output_config={"effort": "low"},
+            output_config={"effort": EFFORT},
             system=instructions(),
             messages=history,
         ) as stream:
             for text in stream.text_stream:
+                if finished:
+                    continue  # read to the end, say no more
                 pending += text
-                while match := SENTENCE_END.search(pending):
+                while not finished and (match := SENTENCE_END.search(pending)):
                     sentence, pending = pending[:match.end()].strip(), pending[match.end():]
                     said += sentence + " "
+                    spoken += 1
                     if on_sentence and sentence:
                         on_sentence(sentence)
+                    # The owl stops at its first question, or after MOST_SENTENCES. The prompt asks
+                    # for this too, but now and then the model carries on, or starts correcting
+                    # itself in the answer, and a child must never hear that.
+                    finished = sentence.rstrip('"”').endswith("?") or spoken >= MOST_SENTENCES
+            if finished:
+                pending = ""
             stop_reason = stream.get_final_message().stop_reason
     except anthropic.AuthenticationError:
         sys.exit("Claude refused the credentials. Sign in with `ant auth login`, or set ANTHROPIC_API_KEY in .env.")
