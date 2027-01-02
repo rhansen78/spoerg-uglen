@@ -11,7 +11,7 @@ utterances with Parakeet, 0 to 1 of 13 with Whisper.)
     .venv/bin/python tools/wake.py listen        # the owl, listening for "Hej Ugle"
 
 Until there are no- recordings of the family, `train` also uses the generated
-clips in audio/ as other sound. That is a stopgap: see the build log.
+clips in audio/ as other sound. That is a stopgap, and it wakes too easily.
 
 Recording names decide how a file is used:
 
@@ -363,6 +363,7 @@ def cmd_listen(args):
     model, threshold = saved_model()
     features = Features()
     owl.load_env()
+    owl.LESSON = args.lesson
     mic = Microphone(args.file)
     history, recent = [], np.zeros(WINDOW, dtype=np.float32)
     print('Listening. Say "Hej Ugle". Ctrl+C to stop.')
@@ -393,6 +394,7 @@ def main():
     commands.add_parser("test", help="score the held-out test-* recordings").set_defaults(run=cmd_test)
     listen = commands.add_parser("listen", help='the owl, listening for "Hej Ugle"')
     listen.add_argument("--file", help="listen to a sound file instead of the microphone (for testing)")
+    listen.add_argument("--lesson", help="a lesson file, e.g. lessons/01-a-i-u.txt")
     listen.set_defaults(run=cmd_listen)
     args = parser.parse_args()
     args.run(args)

@@ -38,7 +38,8 @@ from pathlib import Path
 import voice_test as eleven  # the ElevenLabs key, request helper and chosen voice
 
 HERE = Path(__file__).resolve().parent
-PROMPT = HERE / "owl_prompt.txt"
+PROMPT = HERE / "owl_prompt.txt"  # who the owl is and how it speaks
+LESSON = None                     # a file from lessons/ with what to practise today, or None
 
 STT_MODEL = "scribe_v2"
 TTS_MODEL = eleven.DEFAULT_MODELS[0]
@@ -109,6 +110,14 @@ def transcribe(path):
 
 # --- think ------------------------------------------------------------------
 
+def instructions():
+    """The owl's persona, followed by today's lesson if one is chosen."""
+    text = PROMPT.read_text(encoding="utf-8")
+    if LESSON:
+        text += "\n\n" + Path(LESSON).read_text(encoding="utf-8")
+    return text
+
+
 def think(history, on_sentence=None):
     """The conversation so far -> the owl's next line. `history` is not changed.
 
@@ -127,7 +136,7 @@ def think(history, on_sentence=None):
             model=BRAIN_MODEL,
             max_tokens=2000,  # thinking counts towards this; the spoken answer is short
             output_config={"effort": "low"},
-            system=PROMPT.read_text(encoding="utf-8"),
+            system=instructions(),
             messages=history,
         ) as stream:
             for text in stream.text_stream:
@@ -239,7 +248,9 @@ def turn(audio, history, quiet=False):
 
 
 def main():
+    global LESSON
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--lesson", help="a lesson file, e.g. lessons/01-a-i-u.txt (goes before the command)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("hear", help="transcribe an audio file").add_argument("file")
     commands.add_parser("ask", help="send text to Claude and print the answer").add_argument("text")
@@ -250,6 +261,7 @@ def main():
     commands.add_parser("talk", help="a conversation with the microphone, Enter to start and stop")
     args = parser.parse_args()
     load_env()
+    LESSON = args.lesson
 
     if args.command == "hear":
         print(timed("hear", transcribe, args.file))
