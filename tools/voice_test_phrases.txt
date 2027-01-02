@@ -1,0 +1,84 @@
+# Lines for the voice test. Format: set/id | text to speak
+# Edit freely. Lines starting with # are ignored. The id becomes the file name.
+#
+# Three sets:
+#   names   the letter's name, as in the alphabet song. A letter sent on its
+#           own is pronounced badly, so the whole sentence is spoken and only
+#           the part in [brackets] is kept (tested 2027-01-02).
+#   words   the letter in a carrier line, which gives the voice context
+#   praise  ordinary sentences the owl will say a lot
+
+# --- names ---
+names/a  | Bogstavet hedder [A].
+names/b  | Bogstavet hedder [B].
+names/c  | Bogstavet hedder [C].
+names/d  | Bogstavet hedder [D].
+names/e  | Bogstavet hedder [E].
+names/f  | Bogstavet hedder [F].
+names/g  | Bogstavet hedder [G].
+names/h  | Bogstavet hedder [H].
+names/i  | Bogstavet hedder [I].
+names/j  | Bogstavet hedder [J].
+names/k  | Bogstavet hedder [K].
+names/l  | Bogstavet hedder [L].
+names/m  | Bogstavet hedder [M].
+names/n  | Bogstavet hedder [N].
+names/o  | Bogstavet hedder [O].
+names/p  | Bogstavet hedder [P].
+names/q  | Bogstavet hedder [Q].
+names/r  | Bogstavet hedder [R].
+names/s  | Bogstavet hedder [S].
+names/t  | Bogstavet hedder [T].
+names/u  | Bogstavet hedder [U].
+names/v  | Bogstavet hedder [V].
+names/w  | Bogstavet hedder [W].
+names/x  | Bogstavet hedder [X].
+names/y  | Bogstavet hedder [Y].
+names/z  | Bogstavet hedder [Z].
+names/ae | Bogstavet hedder [Æ].
+names/oe | Bogstavet hedder [Ø].
+names/aa | Bogstavet hedder [Å].
+
+# --- words ---
+words/a  | A som i abe.
+words/b  | B som i bil.
+words/c  | C som i cykel.
+words/d  | D som i dør.
+words/e  | E som i elefant.
+words/f  | F som i fisk.
+words/g  | G som i gris.
+words/h  | H som i hus.
+words/i  | I som i is.
+words/j  | J som i jul.
+words/k  | K som i kat.
+words/l  | L som i løve.
+words/m  | M som i mus.
+words/n  | N som i næse.
+words/o  | O som i ost.
+words/p  | P som i pære.
+words/q  | Q som i quiz.
+words/r  | R som i ræv.
+words/s  | S som i sol.
+words/t  | T som i tog.
+words/u  | U som i ugle.
+words/v  | V som i vand.
+words/w  | W som i weekend.
+words/x  | X som i xylofon.
+words/y  | Y som i yoyo.
+words/z  | Z som i zebra.
+words/ae | Æ som i æble.
+words/oe | Ø som i øre.
+words/aa | Å som i ål.
+words/soft-d | Mad, gade, rød og blød.
+
+# --- praise ---
+praise/hello    | Hej! Jeg er Uglen. Skal vi kigge på bogstaver sammen?
+praise/right    | Ja, det er helt rigtigt!
+praise/well     | Godt klaret!
+praise/nice     | Hvor er du dygtig.
+praise/again    | Næsten. Prøv lige en gang til.
+praise/repeat   | Kan du sige lyden efter mig?
+praise/goodbye  | Tak for i dag. Vi ses i morgen!
+
+# Not here: the letter's sound on its own ("mmm", "sss"). Sent as text it came
+# out badly, and the owl does not need it: it teaches with names and words.

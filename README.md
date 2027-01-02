@@ -42,7 +42,7 @@ A clear acrylic dome on a laser-cut base. Inside: a Raspberry Pi 5, a far-field 
 
 - **Brain:** Claude Haiku for the scripted lessons — fast, cheap, good at staying in character. When a question is harder than the script, the owl switches to a larger Claude model.
 - **Voice:** ElevenLabs **v4 Turbo** (~100 ms, 90+ languages incl. Danish), pay-as-you-go (~$3/mo at this usage).
-- **Phrase cache:** fixed lines (greetings, the ~29 Danish letter sounds, standard praise) are synthesized once and replayed from the SD card — instant and free.
+- **Phrase cache:** fixed lines (greetings, the 29 Danish letter names, an "A som i abe" line for each, standard praise) are synthesized once and replayed from the SD card — instant and free.
 - **Memory:** a local SQLite store, never leaves the device.
 
 ---
@@ -52,7 +52,7 @@ A clear acrylic dome on a laser-cut base. Inside: a Raspberry Pi 5, a far-field 
 The obvious alternative is a fully local, open-source stack such as Hugging Face's [speech-to-speech](https://github.com/huggingface/speech-to-speech), which runs speech recognition, the language model and the voice on your own machine. I read through it before settling the design, and went another way for three reasons:
 
 - **The hardware is small.** Their default pipeline plans for 16 GB of unified memory or 24 GB of VRAM. The owl is a fanless Raspberry Pi 5 with 4 GB, running on battery.
-- **The voice has to be Danish.** Their default voice model lists ten languages, and Danish is not one of them. The owl teaches letter sounds, so the voice matters most. ElevenLabs lists Danish; how well it says "æ", "ø" and "å" to a child gets checked by ear once the owl can speak.
+- **The voice has to be Danish.** Their default voice model lists ten languages, and Danish is not one of them. The owl teaches letter sounds, so the voice matters most. ElevenLabs lists Danish, and a first test by ear (see [`tools/voice_test.py`](tools/voice_test.py)) went well for sentences and for lines like "A som i abe". A letter spoken on its own came out badly, so the owl's letter names are cut from the end of a full sentence.
 - **It should stay quiet until asked.** Their pipeline listens continuously and I found no wake word in it. In a home with a 5-year-old, the owl waits for *"Hej Ugle"*.
 
 **The trade-off:** with a local stack, audio never leaves the machine. Here, what is said after the wake word goes to cloud services for transcription, the answer and the voice. The wake word, the cached phrases and the owl's memory stay on the device. If an open model with good Danish speech that fits on a Pi appears, this is the first choice to revisit.

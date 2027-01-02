@@ -17,3 +17,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Generated audio (voice tests, phrase cache)
+audio/
