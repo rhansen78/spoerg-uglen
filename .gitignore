@@ -20,3 +20,6 @@ __pycache__/
 
 # Generated audio (voice tests, phrase cache)
 audio/
+
+# Downloaded speech models
+models/

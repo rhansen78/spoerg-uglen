@@ -72,15 +72,17 @@ def timed(label, function, *args):
 # --- listen -----------------------------------------------------------------
 
 def record(path):
-    """Record the microphone to `path` until Enter is pressed."""
-    input("Press Enter and speak ...")
+    """Record the microphone to `path` until Enter is pressed. Typing q stops the series."""
+    if input("Press Enter and speak (q + Enter to quit) ... ").strip().lower() in ("q", "quit", "exit"):
+        raise EOFError
     recorder = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "avfoundation", "-i", MIC, "-ac", "1", "-ar", "16000", str(path)],
-        stdin=subprocess.PIPE)
-    input("Recording. Press Enter when done ...")
-    recorder.communicate(b"q")
+        stdin=subprocess.PIPE, stderr=subprocess.PIPE)  # macOS prints camera warnings here; shown only on failure
+    input("Recording. Press Enter when done ... ")
+    _, errors = recorder.communicate(b"q")
     if recorder.returncode != 0 or not path.exists():
-        sys.exit("Recording failed. Has the terminal been given microphone access in System Settings?")
+        sys.exit("Recording failed. Has the terminal been given microphone access in System Settings?\n"
+                 + errors.decode("utf-8", "replace")[-500:])
 
 
 def transcribe(path):

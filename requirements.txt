@@ -1,1 +1,5 @@
 anthropic>=1.4
+# For the local wake word (tools/wake.py):
+sherpa-onnx>=2.0
+onnxruntime
+numpy
